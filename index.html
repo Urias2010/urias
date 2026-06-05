@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Escolar Permanente - AulaVirtual Drive</title>
+    
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #2c3e50;
+            --success-color: #2ecc71;
+            --warning-color: #f1c40f;
+            --danger-color: #e74c3c;
+            --bg-color: #f5f7fa;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --border-color: #cbd5e1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+        }
+
+        /* --- PANTALLA DE ACCESO (LOGIN / REGISTRO) --- */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .auth-card {
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .auth-card h1 {
+            color: var(--secondary-color);
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 0.75rem;
+            cursor: pointer;
+            font-weight: bold;
+            color: #64748b;
+            transition: all 0.2s;
+        }
+
+        .auth-tab.active {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+            margin-bottom: -2px;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        /* --- INTERFAZ PRINCIPAL DEL PORTAL --- */
+        .main-interface {
+            display: none;
+        }
+
+        .navbar {
+            background-color: var(--secondary-color);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .navbar .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-name-display {
+            font-weight: 500;
+        }
+
+        .role-badge {
+            background-color: var(--primary-color);
+            padding: 0.3rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .btn-logout {
+            background: transparent;
+            color: #ff6b6b;
+            border: 1px solid #ff6b6b;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        #studentView, #teacherView {
+            display: none;
+        }
+
+        section {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+
+        h2 {
+            color: var(--secondary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        p {
+            color: #666;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        input[type="text"], input[type="password"], input[type="number"], select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus, input[type="password"]:focus, select:focus {
+            border-color: var(--primary-color);
+        }
+
+        .file-drop-area {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 2rem;
+            border: 2px dashed var(--border-color);
+            border-radius: 4px;
+            background-color: #f8fafc;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .file-drop-area input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn-submit:hover {
+            background-color: #357abd;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: middle;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--secondary-color);
+            font-weight: 600;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background-color: #fef9e7;
+            color: #f39c12;
+        }
+
+        .status-reviewed {
+            background-color: #e8f8f5;
+            color: var(--success-color);
+        }
+
+        .btn-download {
+            display: inline-block;
+            background-color: var(--secondary-color);
+            color: white;
+            text-decoration: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 0.3rem;
+        }
+
+        .btn-download:hover {
+            background-color: var(--primary-color);
+        }
+
+        .grading-actions {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            margin-top: 0.5rem;
+        }
+
+        .input-score {
+            width: 70px;
+            padding: 0.4rem;
+            font-size: 0.9rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .btn-grade {
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-delete {
+            background-color: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-delete:hover {
+            background-color: #c0392b;
+        }
+
+        .sync-status {
+            text-align: center;
+            padding: 5px;
+            background-color: #e2e8f0;
+            font-size: 0.8rem;
+            color: #475569;
+        }
+
+        /* --- PESTAÑAS DE ADMINISTRADOR --- */
+        .admin-tabs-container {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #cbd5e1;
+            padding-bottom: 0.5rem;
+        }
+
+        .admin-view-tab {
+            background: #e2e8f0;
+            color: var(--secondary-color);
+            border: none;
+            padding: 0.6rem 1.2rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .admin-view-tab.active {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .admin-panel-content {
+            display: none;
+        }
+
+        .admin-panel-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sync-status" id="syncLabel">Conectando a Firebase Realtime Database...</div>
+
+    <div class="auth-container" id="authScreen">
+        <div class="auth-card">
+            <h1>AulaVirtual Cloud</h1>
+            
+            <div class="auth-tabs">
+                <div class="auth-tab active" onclick="switchTab('login')">Iniciar Sesión</div>
+                <div class="auth-tab" onclick="switchTab('register')">Registrarse</div>
+            </div>
+
+            <form id="loginForm" class="auth-form active">
+                <div class="form-group">
+                    <label for="loginUser">Nombre de Usuario o Código:</label>
+                    <input type="text" id="loginUser" placeholder="Introduce tu usuario registrado" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Contraseña:</label>
+                    <input type="password" id="loginPassword" placeholder="Introduce tu contraseña" required>
+                </div>
+                <button type="submit" class="btn-submit">Ingresar al Portal</button>
+            </form>
+
+            <form id="registerForm" class="auth-form">
+                <div class="form-group">
+                    <label for="regUser">Elige un Nombre de Usuario:</label>
+                    <input type="text" id="regUser" placeholder="Ej. urias_colin" required>
+                </div>
+                <div class="form-group">
+                    <label for="regRole">Tu Rol Escolar asignado:</label>
+                    <select id="regRole" disabled required>
+                        <option value="Estudiante" selected>Estudiante</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Crea una Contraseña:</label>
+                    <input type="password" id="regPassword" placeholder="Mínimo 4 caracteres" required>
+                </div>
+                <button type="submit" class="btn-submit" style="background-color: var(--success-color);">Crear Cuenta Permanente</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="main-interface" id="mainInterface">
+        <header class="navbar">
+            <div class="logo">AulaVirtual Cloud</div>
+            <div class="user-info">
+                <span class="user-name-display" id="userNameNav">Usuario</span>
+                <span class="role-badge" id="userBadge">Rol</span>
+                <button class="btn-logout" onclick="logout()">Salir</button>
+            </div>
+        </header>
+
+        <main class="container">
+            <div id="studentView">
+                <section>
+                    <h2>Subir Actividad Escolar</h2>
+                    <p>Selecciona la materia oficial y carga tu documento. Tu profesor asignado evaluará tu envío en la nube.</p>
+                    
+                    <form id="uploadForm">
+                        <div class="form-group">
+                            <label for="subject">Materia / Curso:</label>
+                            <select id="subject" required>
+                                <option value="">-- Selecciona el curso --</option>
+                                <option value="Matemáticas">Matemáticas</option>
+                                <option value="Comunicación y Lenguaje">Comunicación y Lenguaje</option>
+                                <option value="Ciencias Naturales">Ciencias Naturales</option>
+                                <option value="Física Fundamental">Física Fundamental</option>
+                                <option value="Ciencias Sociales y Formación Ciudadana">Ciencias Sociales y Formación Ciudadana</option>
+                                <option value="Idioma Extranjero (Inglés)">Idioma Extranjero (Inglés)</option>
+                                <option value="Tecnologías de la Información y Comunicación (TIC)">Tecnologías de la Información y Comunicación (TIC)</option>
+                                <option value="Emprendimiento para la Productividad">Emprendimiento para la Productividad</option>
+                                <option value="Expresión Artística">Expresión Artística</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="taskFile">Archivo (PDF, Word, Imagen, etc.):</label>
+                            <div class="file-drop-area">
+                                <input type="file" id="taskFile" required>
+                                <span id="fileMsg" style="color: #64748b; font-size: 0.9rem;">Haz clic o arrastra tu archivo aquí</span>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-submit">Enviar Tarea de Forma Segura</button>
+                    </form>
+                </section>
+
+                <section>
+                    <h3>Historial Global de Entregas y Notas</h3>
+                    <div class="table-container">
+                        <table id="studentLogTable">
+                            <thead>
+                                <tr>
+                                    <th>Materia / Curso</th>
+                                    <th>Archivo Enviado</th>
+                                    <th>Estado</th>
+                                    <th>Punteo Obtenido</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <div id="teacherView">
+                <div class="admin-tabs-container">
+                    <button class="admin-view-tab active" onclick="switchAdminTab('tasksTab', this)">Portafolio de Tareas</button>
+                    <button class="admin-view-tab" onclick="switchAdminTab('usersTab', this)">Base de Datos de Usuarios</button>
+                </div>
+
+                <div id="tasksTab" class="admin-panel-content active">
+                    <section>
+                        <h2>Consola del Profesor (Recepción de Portafolios Global)</h2>
+                        <p>Revisa las actividades escolares, edita/corrige calificaciones o elimina registros en tiempo real.</p>
+                        
+                        <div class="table-container">
+                            <table id="teacherDriveTable">
+                                <thead>
+                                    <tr>
+                                        <th>Alumno / Fecha</th>
+                                        <th>Materia / Curso</th>
+                                        <th>Archivo Escolar</th>
+                                        <th>Estado / Punteo</th>
+                                        <th>Acciones de Control</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <div id="usersTab" class="admin-panel-content">
+                    <section>
+                        <h2>Control de Cuentas y Credenciales</h2>
+                        <p>Lista general de accesos estudiantiles y del personal registrados en la plataforma.</p>
+                        
+                        <div class="table-container">
+                            <table id="adminUsersTable">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre de Usuario</th>
+                                        <th>Rol Asignado</th>
+                                        <th>Contraseña (Clave de Acceso)</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+        // Parámetros de conexión a la Base de Datos Global en la Nube
+        const firebaseConfig = {
+            databaseURL: "https://paginaweb-67aaf-default-rtdb.firebaseio.com/"
+        };
+
+        // Inicializar Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        let usuarios = [];
+        let sistemaTareas = [];
+        let usuarioActivo = null;
+
+        const ADMIN_ACCOUNT = { usuario: "administrador", rol: "Profesor", clave: "admin123" };
+
+        function asegurarAdminEnLista() {
+            const existeAdmin = usuarios.find(u => u.usuario === ADMIN_ACCOUNT.usuario);
+            if (!existeAdmin) {
+                usuarios.push(ADMIN_ACCOUNT);
+            } else {
+                existeAdmin.clave = ADMIN_ACCOUNT.clave;
+                existeAdmin.rol = ADMIN_ACCOUNT.rol;
+            }
+        }
+
+        // RECEPTOR EN TIEMPO REAL DESDE FIREBASE
+        window.onload = () => {
+            db.ref('usuarios').on('value', (snapshot) => {
+                const data = snapshot.val();
+                usuarios = data ? Object.values(data) : [];
+                asegurarAdminEnLista();
+                
+                if (usuarioActivo && usuarioActivo.rol === 'Profesor') {
+                    actualizarTablaUsuariosAdmin();
+                }
+                
+                document.getElementById('syncLabel').textContent = "Conectado a Firebase ✔ (Tiempo Real)";
+                document.getElementById('syncLabel').style.backgroundColor = "#d1fae5";
+                document.getElementById('syncLabel').style.color = "#065f46";
+            }, (error) => {
+                document.getElementById('syncLabel').textContent = "Error de sincronización o Permiso Denegado 📁";
+                document.getElementById('syncLabel').style.backgroundColor = "#fef3c7";
+                document.getElementById('syncLabel').style.color = "#92400e";
+            });
+
+            db.ref('tareas').on('value', (snapshot) => {
+                const data = snapshot.val();
+                sistemaTareas = data ? Object.values(data) : [];
+                
+                if (usuarioActivo) {
+                    if (usuarioActivo.rol === 'Estudiante') {
+                        actualizarTablaEstudiante();
+                    } else {
+                        actualizarTablaProfesor();
+                    }
+                }
+            });
+        };
+
+        function switchTab(tipo) {
+            document.querySelectorAll('.auth-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(form => form.classList.remove('active'));
+
+            if (tipo === 'login') {
+                document.querySelectorAll('.auth-tab')[0].classList.add('active');
+                document.getElementById('loginForm').classList.add('active');
+            } else {
+                document.querySelectorAll('.auth-tab')[1].classList.add('active');
+                document.getElementById('registerForm').classList.add('active');
+            }
+        }
+
+        function switchAdminTab(tabId, button) {
+            document.querySelectorAll('.admin-panel-content').forEach(content => content.classList.remove('active'));
+            document.querySelectorAll('.admin-view-tab').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            button.classList.add('active');
+        }
+
+        // REGISTRO
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const userVal = document.getElementById('regUser').value.trim().toLowerCase();
+            const roleVal = document.getElementById('regRole').value;
+            const passVal = document.getElementById('regPassword').value;
+
+            if (userVal === "administrador") {
+                alert("El nombre 'Administrador' está reservado.");
+                return;
+            }
+
+            const existe = usuarios.find(u => u.usuario === userVal);
+            if(existe) {
+                alert("Este usuario ya está registrado.");
+                return;
+            }
+
+            const nuevoUsuario = { usuario: userVal, rol: roleVal, clave: passVal };
+            
+            db.ref('usuarios/' + userVal).set(nuevoUsuario)
+            .then(() => {
+                alert(`¡Cuenta creada con éxito! Ya puedes iniciar sesión.`);
+                document.getElementById('registerForm').reset();
+                switchTab('login');
+            })
+            .catch(err => alert("Error al registrar: " + err.message));
+        });
+
+        // LOGIN
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const userVal = document.getElementById('loginUser').value.trim().toLowerCase();
+            const passVal = document.getElementById('loginPassword').value;
+
+            asegurarAdminEnLista();
+            const cuenta = usuarios.find(u => u.usuario === userVal && u.clave === passVal);
+
+            if(cuenta) {
+                usuarioActivo = cuenta;
+                ingresarAlPortal();
+            } else {
+                alert("Usuario o contraseña incorrectos.");
+            }
+        });
+
+        function ingresarAlPortal() {
+            document.getElementById('authScreen').style.display = 'none';
+            document.getElementById('mainInterface').style.display = 'block';
+            document.getElementById('userNameNav').textContent = usuarioActivo.usuario.toUpperCase();
+            document.getElementById('userBadge').textContent = usuarioActivo.rol === "Profesor" ? "Profesor / Docente" : "Estudiante";
+
+            if (usuarioActivo.rol === 'Estudiante') {
+                document.getElementById('studentView').style.display = 'block';
+                document.getElementById('teacherView').style.display = 'none';
+                actualizarTablaEstudiante();
+            } else {
+                document.getElementById('studentView').style.display = 'none';
+                document.getElementById('teacherView').style.display = 'block';
+                actualizarTablaProfesor();
+                actualizarTablaUsuariosAdmin();
+            }
+        }
+
+        function logout() {
+            usuarioActivo = null;
+            document.getElementById('loginForm').reset();
+            document.getElementById('mainInterface').style.display = 'none';
+            document.getElementById('authScreen').style.display = 'flex';
+        }
+
+        // ENVIAR ARCHIVO (ESTUDIANTE)
+        document.getElementById('uploadForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const subject = document.getElementById('subject').value;
+            const fileInput = document.getElementById('taskFile');
+
+            if (fileInput.files.length === 0) return;
+            const file = fileInput.files[0];
+
+            if(file.size > 2000000) { 
+                alert("Por favor sube un archivo menor a 2MB.");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = function () {
+                const base64File = reader.result;
+                const now = new Date();
+                const dateTime = now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const taskId = Date.now();
+
+                const nuevaTarea = {
+                    id: taskId,
+                    alumno: usuarioActivo.usuario,
+                    materia: subject,
+                    nombreArchivo: file.name,
+                    archivoData: base64File,
+                    fecha: dateTime,
+                    estado: 'Pendiente',
+                    punteo: '--'
+                };
+
+                db.ref('tareas/' + taskId).set(nuevaTarea)
+                .then(() => {
+                    alert(`¡Tarea enviada con éxito!`);
+                    document.getElementById('uploadForm').reset();
+                    document.getElementById('fileMsg').textContent = "Haz clic o arrastra tu archivo aquí";
+                })
+                .catch(err => alert("Error al subir: " + err.message));
+            };
+        });
+
+        document.getElementById('taskFile').addEventListener('change', function(e) {
+            const name = e.target.files[0] ? e.target.files[0].name : "Haz clic o arrastra tu archivo aquí";
+            document.getElementById('fileMsg').textContent = name;
+        });
+
+        // VISTA TABLA ESTUDIANTE
+        function actualizarTablaEstudiante() {
+            const tableBody = document.querySelector('#studentLogTable tbody');
+            tableBody.innerHTML = '';
+            const misTareas = sistemaTareas.filter(t => t.alumno === usuarioActivo.usuario);
+
+            if (misTareas.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#999;">No has enviado entregas todavía.</td></tr>`;
+                return;
+            }
+
+            misTareas.forEach(tarea => {
+                const badgeClass = tarea.estado === 'Pendiente' ? 'status-pending' : 'status-reviewed';
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${tarea.materia}</strong></td>
+                    <td>📁 ${tarea.nombreArchivo}</td>
+                    <td><span class="status-badge ${badgeClass}">${tarea.estado}</span></td>
+                    <td><strong>${tarea.punteo} / 100</strong></td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // VISTA TABLA PROFESOR (CON CALIFICAR, EDITAR NOTA Y ELIMINAR)
+        function actualizarTablaProfesor() {
+            const tableBody = document.querySelector('#teacherDriveTable tbody');
+            tableBody.innerHTML = '';
+
+            if (sistemaTareas.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #999; padding: 2rem;">No hay archivos en el servidor...</td></tr>`;
+                return;
+            }
+
+            sistemaTareas.forEach(tarea => {
+                const badgeClass = tarea.estado === 'Pendiente' ? 'status-pending' : 'status-reviewed';
+                const btnTexto = tarea.estado === 'Calificado' ? 'Modificar Nota' : 'Calificar';
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${tarea.alumno.toUpperCase()}</strong><br><span style="font-size:0.8rem; color:#666;">${tarea.fecha}</span></td>
+                    <td><span style="background-color:#ebf5fb; padding:4px 8px; border-radius:4px; font-weight:600; font-size:0.9rem; color:#2980b9;">${tarea.materia}</span></td>
+                    <td>${tarea.nombreArchivo}</td>
+                    <td>
+                        <span class="status-badge ${badgeClass}">${tarea.estado}</span><br>
+                        <span style="font-size:0.95rem; font-weight:bold;">Nota: ${tarea.punteo} / 100</span>
+                    </td>
+                    <td>
+                        <a href="${tarea.archivoData}" download="${tarea.nombreArchivo}" class="btn-download">Descargar</a>
+                        <button class="btn-delete" onclick="eliminarTarea(${tarea.id})">Eliminar</button>
+                        <div class="grading-actions">
+                            <input type="number" id="score-${tarea.id}" class="input-score" placeholder="Nota" min="0" max="100" value="${tarea.punteo !== '--' ? tarea.punteo : ''}">
+                            <button class="btn-grade" onclick="calificarTarea(${tarea.id})">${btnTexto}</button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function actualizarTablaUsuariosAdmin() {
+            const tableBody = document.querySelector('#adminUsersTable tbody');
+            tableBody.innerHTML = '';
+
+            usuarios.forEach(user => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${user.usuario}</strong></td>
+                    <td><span class="role-badge" style="background-color: ${user.rol === 'Profesor' ? '#2c3e50' : '#4a90e2'};">${user.rol}</span></td>
+                    <td><code>${user.clave}</code></td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // [CRUD: ACTUALIZAR] ACCIÓN DE EVALUAR / EDITAR CALIFICACIÓN
+        function calificarTarea(idId) {
+            const inputNota = document.getElementById(`score-${idId}`);
+            const notaValor = inputNota.value;
+
+            if (notaValor === '' || notaValor < 0 || notaValor > 100) {
+                alert("Introduce una nota válida entre 0 y 100.");
+                return;
+            }
+
+            // Actualiza o modifica los datos directamente en Firebase
+            db.ref('tareas/' + idId).update({
+                punteo: notaValor,
+                estado: 'Calificado'
+            })
+            .then(() => {
+                alert("¡Puntuación actualizada exitosamente!");
+            })
+            .catch(err => alert("Error al actualizar la nota: " + err.message));
+        }
+
+        // [CRUD: ELIMINAR] ACCIÓN DE ELIMINAR REGISTRO DE FIREBASE
+        function eliminarTarea(idId) {
+            if (confirm("¿Estás completamente seguro de que deseas eliminar este archivo y su registro de forma permanente de la nube?")) {
+                db.ref('tareas/' + idId).remove()
+                .then(() => {
+                    alert("Entrega eliminada de forma permanente.");
+                })
+                .catch(err => alert("Error al eliminar el archivo: " + err.message));
+            }
+        }
+    </script>
+</body>
+</html>
